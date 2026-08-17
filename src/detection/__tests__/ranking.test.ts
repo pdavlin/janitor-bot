@@ -5,7 +5,6 @@
  *   Target base:  Home = 4, 3B = 3, 2B = 1
  *   Direct throw (2 segments): 2
  *   Relay chain (3+ segments): -2
- *   Video available: 1
  *   Overturned (replay reversal): -2
  *
  * Tier thresholds: 5+ = high, 3-4 = medium, 0-2 = low
@@ -19,7 +18,6 @@ describe("calculateTier", () => {
     const tier = calculateTier({
       targetBase: "Home",
       creditChain: "RF -> C",
-      hasVideo: false,
       isOverturned: false,
     });
     expect(tier).toBe("high");
@@ -29,7 +27,6 @@ describe("calculateTier", () => {
     const tier = calculateTier({
       targetBase: "3B",
       creditChain: "LF -> 3B",
-      hasVideo: false,
       isOverturned: false,
     });
     expect(tier).toBe("high");
@@ -39,7 +36,6 @@ describe("calculateTier", () => {
     const tier = calculateTier({
       targetBase: "Home",
       creditChain: "RF -> SS -> C",
-      hasVideo: false,
       isOverturned: false,
     });
     expect(tier).toBe("low");
@@ -49,7 +45,6 @@ describe("calculateTier", () => {
     const tier = calculateTier({
       targetBase: "3B",
       creditChain: "LF -> SS -> 3B",
-      hasVideo: false,
       isOverturned: false,
     });
     expect(tier).toBe("low");
@@ -59,7 +54,6 @@ describe("calculateTier", () => {
     const tier = calculateTier({
       targetBase: "2B",
       creditChain: "CF -> 2B",
-      hasVideo: false,
       isOverturned: false,
     });
     expect(tier).toBe("medium");
@@ -69,37 +63,24 @@ describe("calculateTier", () => {
     const tier = calculateTier({
       targetBase: "2B",
       creditChain: "RF -> SS -> 2B",
-      hasVideo: false,
       isOverturned: false,
     });
     expect(tier).toBe("low");
   });
 
-  test("video bonus leaves relay to home at medium: Home(4) + relay(-2) + video(1) = 3", () => {
-    const tier = calculateTier({
-      targetBase: "Home",
-      creditChain: "RF -> SS -> C",
-      hasVideo: true,
-      isOverturned: false,
-    });
-    expect(tier).toBe("medium");
-  });
-
-  test("video bonus leaves relay to 2B at low: 2B(1) + relay(-2) + video(1) = 0", () => {
+  test("relay to 2B is low: 2B(1) + relay(-2) = -1", () => {
     const tier = calculateTier({
       targetBase: "2B",
       creditChain: "RF -> SS -> 2B",
-      hasVideo: true,
       isOverturned: false,
     });
     expect(tier).toBe("low");
   });
 
-  test("video bonus leaves relay to 3B at low: 3B(3) + relay(-2) + video(1) = 2", () => {
+  test("relay to 3B is low: 3B(3) + relay(-2) = 1", () => {
     const tier = calculateTier({
       targetBase: "3B",
       creditChain: "LF -> SS -> 3B",
-      hasVideo: true,
       isOverturned: false,
     });
     expect(tier).toBe("low");
@@ -109,7 +90,6 @@ describe("calculateTier", () => {
     const tier = calculateTier({
       targetBase: "3B",
       creditChain: "LF -> 3B",
-      hasVideo: false,
       isOverturned: true,
     });
     expect(tier).toBe("medium");
@@ -119,7 +99,6 @@ describe("calculateTier", () => {
     const tier = calculateTier({
       targetBase: "2B",
       creditChain: "CF -> 2B",
-      hasVideo: false,
       isOverturned: true,
     });
     expect(tier).toBe("low");
@@ -129,17 +108,6 @@ describe("calculateTier", () => {
     const tier = calculateTier({
       targetBase: "Home",
       creditChain: "RF -> C",
-      hasVideo: false,
-      isOverturned: true,
-    });
-    expect(tier).toBe("medium");
-  });
-
-  test("overturn penalty with video offsets partially: 3B(3) + direct(2) + video(1) - overturn(2) = 4 -> medium", () => {
-    const tier = calculateTier({
-      targetBase: "3B",
-      creditChain: "LF -> 3B",
-      hasVideo: true,
       isOverturned: true,
     });
     expect(tier).toBe("medium");
@@ -156,31 +124,18 @@ describe("calculateTier", () => {
     const tier = calculateTier({
       targetBase: "3B",
       creditChain: "LF -> SS -> C -> 3B",
-      hasVideo: false,
       isOverturned: false,
     });
     expect(tier).toBe("low");
   });
 
-  test("long relay (4 segments) with video still drops 3B to low: 3B(3) + video(1) + longRelay(-2) = 2", () => {
-    // The realistic play-333 shape: even with a matched video it lands low.
-    const tier = calculateTier({
-      targetBase: "3B",
-      creditChain: "LF -> SS -> C -> 3B",
-      hasVideo: true,
-      isOverturned: false,
-    });
-    expect(tier).toBe("low");
-  });
-
-  test("long relay (4 segments) drops Home from high to medium: Home(4) + video(1) + longRelay(-2) = 3", () => {
+  test("long relay (4 segments) drops Home from high to low: Home(4) + longRelay(-2) = 2", () => {
     const tier = calculateTier({
       targetBase: "Home",
       creditChain: "RF -> 1B -> SS -> C",
-      hasVideo: true,
       isOverturned: false,
     });
-    expect(tier).toBe("medium");
+    expect(tier).toBe("low");
   });
 
   test("single-cutoff relay (3 segments) IS penalized: relay to home drops to low", () => {
@@ -189,7 +144,6 @@ describe("calculateTier", () => {
     const tier = calculateTier({
       targetBase: "Home",
       creditChain: "RF -> SS -> C",
-      hasVideo: false,
       isOverturned: false,
     });
     expect(tier).toBe("low");
@@ -200,16 +154,14 @@ describe("calculateTier", () => {
       calculateTier({
         targetBase: "Home",
         creditChain: "CF -> C",
-        hasVideo: false,
-        isOverturned: false,
+          isOverturned: false,
       }),
     ).toBe("high");
     expect(
       calculateTier({
         targetBase: "3B",
         creditChain: "RF -> 3B",
-        hasVideo: false,
-        isOverturned: false,
+          isOverturned: false,
       }),
     ).toBe("high");
   });
@@ -222,7 +174,6 @@ describe("calculateTier", () => {
     const tier = calculateTier({
       targetBase: "2B",
       creditChain: "CF -> 2B",
-      hasVideo: false,
       isOverturned: false,
       throwVelocity: undefined,
     });
@@ -233,7 +184,6 @@ describe("calculateTier", () => {
     const tier = calculateTier({
       targetBase: "2B",
       creditChain: "CF -> 2B",
-      hasVideo: false,
       isOverturned: false,
       throwVelocity: null,
     });
@@ -244,7 +194,6 @@ describe("calculateTier", () => {
     const tier = calculateTier({
       targetBase: "2B",
       creditChain: "CF -> 2B",
-      hasVideo: false,
       isOverturned: false,
       throwVelocity: 88.5,
     });
@@ -255,22 +204,22 @@ describe("calculateTier", () => {
     const tier = calculateTier({
       targetBase: "2B",
       creditChain: "CF -> 2B",
-      hasVideo: false,
       isOverturned: false,
       throwVelocity: 96.2,
     });
     expect(tier).toBe("medium");
   });
 
-  test("high velocity promotes borderline: direct to 2B (3) + video(1) + velocity(1) = 5 -> high", () => {
+  test("high velocity promotes borderline: direct to 3B (5) - overturn(2) + velocity(1) = 4 -> medium", () => {
+    // Without velocity this overturned throw scores 3 (still medium); with a
+    // 95+ read it stays medium at 4. Velocity is a minor lift, not a rescue.
     const tier = calculateTier({
-      targetBase: "2B",
-      creditChain: "CF -> 2B",
-      hasVideo: true,
-      isOverturned: false,
+      targetBase: "3B",
+      creditChain: "LF -> 3B",
+      isOverturned: true,
       throwVelocity: 97.0,
     });
-    expect(tier).toBe("high");
+    expect(tier).toBe("medium");
   });
 
   test("velocity regression: same inputs without velocity yields original tier", () => {
@@ -278,7 +227,6 @@ describe("calculateTier", () => {
     const inputs = {
       targetBase: "Home" as const,
       creditChain: "RF -> C",
-      hasVideo: true,
       isOverturned: false,
     };
 

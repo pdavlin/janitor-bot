@@ -19,7 +19,6 @@ import {
   SCORE_OTHER_BASE,
   DIRECT_THROW_BONUS,
   LONG_RELAY_PENALTY,
-  VIDEO_BONUS,
   OVERTURN_PENALTY,
   VELOCITY_BONUS,
   VELOCITY_THRESHOLD_MPH,
@@ -29,18 +28,17 @@ import {
 
 describe("about page tier-scoring contract", () => {
   test("the worked example scores the tier the page claims", () => {
-    // RF -> SS -> C relay to Home with video, no overturn, no velocity.
+    // RF -> C direct throw to Home, overturned on review, no velocity.
     const tier = calculateTier({
       targetBase: "Home",
-      creditChain: "RF -> SS -> C",
-      hasVideo: true,
-      isOverturned: false,
+      creditChain: "RF -> C",
+      isOverturned: true,
     });
     // Page copy renders this example with tierBadge("medium").
     expect(tier).toBe("medium");
 
     // And the arithmetic the page prints must sum to a medium total.
-    const shownScore = SCORE_HOME + LONG_RELAY_PENALTY + VIDEO_BONUS;
+    const shownScore = SCORE_HOME + DIRECT_THROW_BONUS + OVERTURN_PENALTY;
     expect(shownScore).toBeGreaterThanOrEqual(TIER_MEDIUM_MIN);
     expect(shownScore).toBeLessThan(TIER_HIGH_MIN);
   });
@@ -55,7 +53,6 @@ describe("about page tier-scoring contract", () => {
     );
     expect(body).toContain(`A direct throw adds ${DIRECT_THROW_BONUS}`);
     expect(body).toContain(`3+ fielders subtracts ${relayMag}`);
-    expect(body).toContain(`Available video adds ${VIDEO_BONUS}`);
     expect(body).toContain(`replay overturn subtracts ${overturnMag}`);
     expect(body).toContain(`${VELOCITY_THRESHOLD_MPH}+ mph adds ${VELOCITY_BONUS}`);
     expect(body).toContain(`(${TIER_HIGH_MIN}+)`);

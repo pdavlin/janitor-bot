@@ -23,8 +23,6 @@ export const SCORE_OTHER_BASE = 1;
 export const DIRECT_THROW_BONUS = 2;
 /** Penalty for a relay chain (3+ fielders, 1+ intermediary). */
 export const LONG_RELAY_PENALTY = -2;
-/** Bonus when a video clip is available. */
-export const VIDEO_BONUS = 1;
 /** Penalty when the out only stood because of a replay overturn. */
 export const OVERTURN_PENALTY = -2;
 /** Bonus applied to a tracked throw at or above the velocity threshold. */
@@ -65,7 +63,6 @@ export function isDirectThrow(creditChain: string): boolean {
 interface TierInput {
   targetBase: string;
   creditChain: string;
-  hasVideo: boolean;
   isOverturned: boolean;
   /** Throw velocity in mph from Savant arm-strength data. Absent = no bonus. */
   throwVelocity?: number | null;
@@ -124,7 +121,6 @@ function longRelayPenalty(segmentCount: number): number {
  *   - Target base:  Home = 4, 3B = 3, 2B = 1
  *   - Direct throw (no relay, 2 segments in credit chain): 2
  *   - Relay chain (3+ segments, 1+ intermediary): -2 (see longRelayPenalty)
- *   - Video available: 1
  *   - Out came via review overturn: -2 (community treats these as less impressive)
  *   - Throw velocity bonus: set from calibration analysis (see velocityBonus)
  *
@@ -152,11 +148,6 @@ export function calculateTier(play: TierInput): Tier {
 
   // Relay penalty: 3+ fielders means 1+ intermediary (see longRelayPenalty)
   score += longRelayPenalty(chainSegments(play.creditChain).length);
-
-  // Video availability bonus
-  if (play.hasVideo) {
-    score += VIDEO_BONUS;
-  }
 
   // Overturn penalty: the out only exists because of a replay reversal.
   if (play.isOverturned) {

@@ -62,7 +62,6 @@ describe("backfill-target-base-home", () => {
       game_pk: 100,
       play_index: 1,
       credit_chain: "LF -> C",
-      video_url: null,
       tier: "medium" as const,
     };
     const [recomputed] = recomputeTiers([row]);
@@ -77,27 +76,12 @@ describe("backfill-target-base-home", () => {
       game_pk: 100,
       play_index: 1,
       credit_chain: "LF -> SS -> C",
-      video_url: null,
       tier: "medium" as const,
     };
     const [recomputed] = recomputeTiers([row]);
-    // 4 (Home) + relay(-2) + 0 (no video) = 2 -> low
+    // 4 (Home) + relay(-2) = 2 -> low
     expect(recomputed!.newTier).toBe("low");
     expect(recomputed!.changed).toBe(true);
-  });
-
-  test("recomputeTiers includes the +1 video bonus when video_url is present", () => {
-    const row = {
-      id: 1,
-      game_pk: 100,
-      play_index: 1,
-      credit_chain: "LF -> SS -> C",
-      video_url: "https://savant.example/clip.mp4",
-      tier: "low" as const,
-    };
-    const [recomputed] = recomputeTiers([row]);
-    // 4 (Home) + relay(-2) + 1 (video) = 3 -> medium
-    expect(recomputed!.newTier).toBe("medium");
   });
 
   test("applyMigration writes target_base='Home' and the recomputed tier", () => {
