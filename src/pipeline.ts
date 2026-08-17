@@ -133,7 +133,6 @@ export async function processGame(
     play.tier = calculateTier({
       targetBase: play.targetBase,
       creditChain: play.creditChain,
-      hasVideo: play.videoUrl !== null,
       isOverturned: play.isOverturned,
       throwVelocity: play.throwVelocity,
     });

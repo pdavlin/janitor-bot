@@ -33,7 +33,6 @@ interface AffectedRow {
   game_pk: number;
   play_index: number;
   credit_chain: string;
-  video_url: string | null;
   tier: Tier;
 }
 
@@ -49,7 +48,7 @@ interface RecomputedRow {
 function findAffectedRows(db: Database): AffectedRow[] {
   return db
     .prepare(
-      `SELECT id, game_pk, play_index, credit_chain, video_url, tier
+      `SELECT id, game_pk, play_index, credit_chain, tier
        FROM plays
        WHERE target_base = '4B'
        ORDER BY id ASC;`,
@@ -62,7 +61,6 @@ function recomputeTiers(rows: AffectedRow[]): RecomputedRow[] {
     const newTier = calculateTier({
       targetBase: "Home",
       creditChain: r.credit_chain,
-      hasVideo: r.video_url !== null,
     });
     return {
       id: r.id,

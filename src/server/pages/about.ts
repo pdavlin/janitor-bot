@@ -4,7 +4,7 @@
  * real artifact baked in from the production data at design time.
  *
  * The tier-stage copy is a contract with src/detection/ranking.ts: target
- * base Home 4 / 3B 3 / 2B 1, direct +2, 3+-segment relay -2, video +1,
+ * base Home 4 / 3B 3 / 2B 1, direct +2, 3+-segment relay -2,
  * overturn -2, +1 for a 95+ mph throw, mapped 5+ high / 3-4 medium /
  * 0-2 low. Update both together.
  */
@@ -17,7 +17,6 @@ import {
   SCORE_OTHER_BASE,
   DIRECT_THROW_BONUS,
   LONG_RELAY_PENALTY,
-  VIDEO_BONUS,
   OVERTURN_PENALTY,
   VELOCITY_BONUS,
   VELOCITY_THRESHOLD_MPH,
@@ -39,8 +38,8 @@ const OVERTURN_PENALTY_MAG = Math.abs(OVERTURN_PENALTY);
 const TIER_MEDIUM_MAX = TIER_HIGH_MIN - 1;
 /** Highest total that still lands in "low" (one below the medium floor). */
 const TIER_LOW_MAX = TIER_MEDIUM_MIN - 1;
-/** Worked example: RF -> SS -> C relay to Home with video (scores medium). */
-const EXAMPLE_SCORE = SCORE_HOME + LONG_RELAY_PENALTY + VIDEO_BONUS;
+/** Worked example: RF -> C direct throw to Home, overturned on review (scores medium). */
+const EXAMPLE_SCORE = SCORE_HOME + DIRECT_THROW_BONUS + OVERTURN_PENALTY;
 
 /** Renders the full about page HTML document. */
 export function renderAboutPage(): string {
@@ -91,9 +90,8 @@ export function renderAboutPage(): string {
         Each play earns points and lands in one of three tiers. Target base
         pays the most (Home ${SCORE_HOME}, 3B ${SCORE_3B}, 2B ${SCORE_OTHER_BASE}).
         A direct throw adds ${DIRECT_THROW_BONUS}; a relay with
-        3+ fielders subtracts ${RELAY_PENALTY_MAG}. Available video adds ${VIDEO_BONUS},
-        and an out that only stood because of a
-        replay overturn subtracts ${OVERTURN_PENALTY_MAG}.
+        3+ fielders subtracts ${RELAY_PENALTY_MAG}. An out that only stood
+        because of a replay overturn subtracts ${OVERTURN_PENALTY_MAG}.
       </p>
       <p>
         A throw clocked at ${VELOCITY_THRESHOLD_MPH}+ mph adds ${VELOCITY_BONUS} more,
@@ -107,18 +105,18 @@ export function renderAboutPage(): string {
       <div class="artifact">
         <span class="tag">real credit chain &middot; scores medium</span>
         <div class="quote">
-          <span class="chain">RF &rarr; SS &rarr; C</span> &nbsp; target base
-          <b>Home</b> &nbsp; video&nbsp;yes
+          <span class="chain">RF &rarr; C</span> &nbsp; target base
+          <b>Home</b> &nbsp; overturned&nbsp;on&nbsp;review
         </div>
         <div class="calc">
           <span>target base: Home</span><span class="op">+${SCORE_HOME}</span>
-          <span>relay chain (3 segments)</span><span class="op">&minus;${RELAY_PENALTY_MAG}</span>
-          <span>video available</span><span class="op">+${VIDEO_BONUS}</span>
+          <span>direct throw</span><span class="op">+${DIRECT_THROW_BONUS}</span>
+          <span>replay overturn</span><span class="op">&minus;${OVERTURN_PENALTY_MAG}</span>
           <span class="total">score ${EXAMPLE_SCORE} &rarr; ${tierBadge("medium")}</span><span class="op total">= ${EXAMPLE_SCORE}</span>
         </div>
-        <div class="note">A throw home would tier high on its own, but the cut
-          through the shortstop is a relay &mdash; the &minus;2 penalty drops it
-          to medium.</div>
+        <div class="note">A direct throw home tiers high on its own, but the
+          out only stood after a replay reversal &mdash; the &minus;${OVERTURN_PENALTY_MAG} penalty
+          drops it to medium.</div>
       </div>
     </fieldset>
 

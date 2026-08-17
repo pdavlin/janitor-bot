@@ -14,8 +14,8 @@ describe("rule-areas allow-list", () => {
   });
 
   test("normalizeRuleArea returns the value when it is in the list", () => {
-    expect(normalizeRuleArea("ranking.ts:video_bonus", silentLogger)).toBe(
-      "ranking.ts:video_bonus",
+    expect(normalizeRuleArea("ranking.ts:overturn_penalty", silentLogger)).toBe(
+      "ranking.ts:overturn_penalty",
     );
   });
 

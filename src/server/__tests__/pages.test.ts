@@ -408,7 +408,6 @@ describe("website pages (seeded DB)", () => {
       expect(body).toContain("Home 4, 3B 3, 2B 1");
       expect(body).toContain("A direct throw adds 2");
       expect(body).toContain("3+ fielders subtracts 2");
-      expect(body).toContain("Available video adds 1");
       expect(body).toContain("replay overturn subtracts 2");
       expect(body).toContain("95+ mph adds 1");
       expect(body).toContain("(5+)");
